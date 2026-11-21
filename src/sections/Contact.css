@@ -1,81 +1,157 @@
 .contact {
   border-top: 1px solid var(--line-soft);
+  /* Room below the footer line so the floating Ask pill never covers it. */
   padding-bottom: calc(var(--space-9) + env(safe-area-inset-bottom));
 }
 
-/* ── headline ── */
+.ct-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+
+/* ═══════════════ CALL TO ACTION ═══════════════ */
 
 .ct-headline {
   font-size: var(--step-6);
   font-variation-settings: 'wdth' 118, 'wght' 780;
   letter-spacing: -0.04em;
-  line-height: 0.94;
+  line-height: 0.96;
   color: var(--text-hi);
   margin-block: var(--space-3) var(--space-5);
+}
+
+.ct-headline-accent {
+  color: var(--accent);
 }
 
 .ct-intro {
   font-size: var(--step-0);
   line-height: 1.7;
   color: var(--text-mid);
-  max-width: 54ch;
+  max-width: 48ch;
   margin: 0;
 }
 
-/* ── channels ── */
+.ct-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
 
-.ct-channels {
-  /* A contained card rather than full-bleed rows - three short links do
-     not need the whole column width. */
-  margin-top: var(--space-7);
+.ct-email {
+  margin: var(--space-4) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--text-low);
+  overflow-wrap: anywhere;
+}
+
+/* ═══════════════ ASK ═══════════════ */
+
+.ct-ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
   border: 1px solid var(--line-soft);
-  max-width: 30rem;
+  background: var(--surface-1);
+  margin-top: var(--space-6);
+  scroll-margin-top: 7rem;
 }
 
-.ct-channels li + li {
-  border-top: 1px solid var(--line-hair);
-}
-
-.ct-channels a {
-  display: grid;
-  grid-template-columns: 5.25rem minmax(0, 1fr) auto;
+.ct-ask-field {
+  display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  color: var(--text-low);
-  transition: background-color var(--dur-fast) var(--ease),
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line-hard);
+  background: var(--bg);
+  color: var(--text-mid);
+  font: inherit;
+  font-size: var(--step--1);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease),
     color var(--dur-fast) var(--ease);
 }
 
-.ct-channels a:hover {
-  background: rgba(255, 255, 255, 0.04);
+.ct-ask-field:hover,
+.ct-ask-field:focus-visible {
+  border-color: var(--line-bright);
   color: var(--text-hi);
 }
 
-.ct-ch-label {
-  font-family: var(--font-mono);
+.ct-ask-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+
+.ct-ask-text {
+  flex: 1;
+}
+
+.ct-starters {
+  display: flex;
+  flex-direction: column;
+}
+
+.ct-starters li + li {
+  border-top: 1px solid var(--line-hair);
+}
+
+.ct-starters button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) 0;
+  background: none;
+  border: 0;
+  color: var(--text-mid);
+  font: inherit;
+  font-size: var(--step--1);
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.ct-starters button:hover,
+.ct-starters button:focus-visible {
+  color: var(--accent);
+}
+
+.ct-ask-hint {
+  margin: 0;
   font-size: var(--step--2);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  line-height: 1.6;
   color: var(--text-faint);
 }
 
-.ct-ch-value {
+.ct-ask-hint kbd {
   font-family: var(--font-mono);
-  font-size: var(--step--1);
-  color: var(--text-hi);
-  overflow-wrap: anywhere;
-  line-height: 1.45;
+  border: 1px solid var(--line-soft);
+  padding: 0 0.35em;
+  color: var(--text-mid);
 }
 
-/* ── footer line ── */
+/* ═══════════════ FOOTER LINE ═══════════════ */
 
 .ct-foot {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: var(--space-4);
   flex-wrap: wrap;
-  margin-top: var(--space-7);
+  margin-top: var(--space-8);
   padding-top: var(--space-4);
   border-top: 1px solid var(--line-hair);
   font-family: var(--font-mono);
@@ -85,24 +161,40 @@
   color: var(--text-faint);
 }
 
+.ct-foot-links {
+  display: flex;
+  gap: var(--space-5);
+}
+
+.ct-foot-links a {
+  color: var(--text-low);
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.ct-foot-links a:hover {
+  color: var(--text-hi);
+}
+
 /* ═══════════════ RESPONSIVE ═══════════════ */
 
+@media (max-width: 900px) {
+  .ct-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .ct-ask {
+    margin-top: 0;
+  }
+}
+
 @media (max-width: 640px) {
-  .ct-channels {
-    max-width: none;
+  .ct-actions .btn {
+    flex: 1 1 auto;
   }
 
-  .ct-channels a {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-1) var(--space-3);
-    padding-block: var(--space-3);
-  }
-
-  .ct-ch-label {
-    grid-column: 1 / -1;
-  }
-
-  .ct-foot-right {
-    order: -1;
+  .ct-foot {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

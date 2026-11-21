@@ -1,6 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    TOKENS
-   Monochrome. No accent hue - weight and space carry hierarchy.
+   Monochrome, plus one accent hue reserved for the things a recruiter
+   should act on or remember: primary actions, availability, key numbers.
    ═══════════════════════════════════════════════════════════════ */
 
 :root {
@@ -22,6 +23,11 @@
   --text-mid: #b4b8bf;
   --text-low: #8d949e;
   --text-faint: #6e7683;
+
+  /* ── accent - used sparingly; 12.6:1 on --bg ── */
+  --accent: #4ade80;
+  --accent-hover: #86efac;
+  --on-accent: #03150a;
 
   /* ── type ── */
   --font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
@@ -260,16 +266,16 @@ button {
 }
 
 .btn-primary {
-  background: var(--text-hi);
-  color: var(--bg);
-  border-color: var(--text-hi);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
   font-weight: 500;
 }
 
 .btn-primary:hover {
-  background: var(--text-mid);
-  border-color: var(--text-mid);
-  color: var(--bg);
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--on-accent);
 }
 
 .btn:active {
@@ -353,5 +359,33 @@ button {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+}
+
+/* ── touch targets ──
+   On touch screens, small text links get a 44px-tall hit area (WCAG 2.5.5)
+   without changing how they look. */
+@media (pointer: coarse), (max-width: 640px) {
+  .pj-btn,
+  .pj-more,
+  .sk-bar-name,
+  .ct-foot-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .pj-actions {
+    row-gap: 0;
+  }
+
+  .sk-bars {
+    gap: 0;
+  }
+
+  .ct-foot-links {
+    flex-wrap: wrap;
+    column-gap: var(--space-5);
+    row-gap: 0;
   }
 }

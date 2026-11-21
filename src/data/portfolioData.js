@@ -7,11 +7,12 @@ export const portfolioData = {
   hero: {
     greeting: 'Backend & AI systems',
     name: 'BHARATHI',
+    fullName: 'Bharathi Senthilkumar',
     title: 'Backend & AI Systems Engineer',
     summary:
-      'I build retrieval and agent infrastructure that survives production - hybrid search, durable execution records, and APIs with the failure modes designed in rather than discovered later.',
+      'Final-year engineer who builds backend APIs and AI applications with FastAPI, PostgreSQL and Redis. Currently an AI/ML intern at ERNET India, with 3 live projects and an IEEE paper.',
     location: 'Chennai, India',
-    availability: 'Open to 2027 roles',
+    availability: 'Open to SDE / Backend / AI roles · Graduating 2027',
     buttons: {
       primary: { label: 'View work', href: '#projects' },
       resume: {
@@ -23,7 +24,7 @@ export const portfolioData = {
     // Mono metadata strip under the name
     stats: [
       { value: '1,600+', label: 'DSA problems solved' },
-      { value: '3', label: 'Production systems shipped' },
+      { value: '3', label: 'Live projects shipped' },
       { value: '8.9', label: 'CGPA / 10' },
       { value: '1', label: 'IEEE publication' },
     ],
@@ -31,7 +32,7 @@ export const portfolioData = {
 
   about: {
     title: { prefix: 'About', highlight: 'Me' },
-    name: 'BHARATHI S',
+    name: 'BHARATHI',
     quickFacts: {
       cgpa: '8.9',
       college: 'Chennai Institute of Technology',
@@ -42,7 +43,7 @@ export const portfolioData = {
       currentInterest:
         'Agentic AI systems, retrieval infrastructure, and backend platform engineering',
     },
-    image: { src: '/Profpic.jpeg', alt: 'Bharathi S' },
+    image: { src: '/profile.webp', alt: 'Bharathi S', width: 548, height: 685 },
     paragraphs: [
       'I am a final-year B.E. Electronics and Communication Engineering student at Chennai Institute of Technology (2023-2027), graduating with a CGPA of 8.9.',
       'My work sits where backend engineering meets applied AI: hybrid retrieval pipelines, agentic execution with replayable run records, and the unglamorous parts that decide whether a system holds - quota ceilings, fallback paths, rate limiting, and evaluation harnesses that run in CI.',
@@ -51,6 +52,14 @@ export const portfolioData = {
   },
 
   skills: {
+    // The four rows shown on the page. The fuller `groups` list below still
+    // feeds BharathiGPT, so nothing it knows is lost.
+    display: [
+      { id: 'languages', label: 'Languages', items: ['Python', 'TypeScript', 'JavaScript', 'SQL', 'C'] },
+      { id: 'backend', label: 'Backend & Web', items: ['FastAPI', 'Next.js', 'React', 'REST APIs', 'RBAC / JWT', 'SSE streaming'] },
+      { id: 'ai', label: 'AI & Retrieval', items: ['Agentic AI', 'RAG pipelines', 'Hybrid retrieval (RRF)', 'LangGraph', 'OpenAI / Gemini APIs'] },
+      { id: 'data-cloud', label: 'Data & Cloud', items: ['PostgreSQL', 'pgvector', 'Redis', 'Qdrant', 'Docker', 'GCP', 'Cloudflare Workers', 'GitHub Actions'] },
+    ],
     // Skill matrix - mirrors the résumé's own grouping
     groups: [
       {
@@ -117,6 +126,8 @@ export const portfolioData = {
       index: '01',
       title: 'CodeAtlas',
       tagline: 'AI code intelligence that reasons over an entire repository',
+      pitch: 'Paste a GitHub repo and ask questions about its code - it answers with the exact file and line.',
+      demoNote: 'Free hosting: the demo may take ~30s to wake up.',
       year: '2026',
       description:
         'A code-intelligence system that answers questions about a whole GitHub repository rather than a single pasted file. It parses source with tree-sitter into whole-function chunks across 15 languages and answers with cited file and line references.',
@@ -130,7 +141,7 @@ export const portfolioData = {
       metrics: [
         { value: '0.4s', label: 'Re-index, from 7.9s' },
         { value: '15', label: 'Languages parsed' },
-        { value: 'RRF', label: 'Hybrid retrieval' },
+        { value: 'CI', label: 'Retrieval evals on every push' },
       ],
       tech: ['Next.js', 'FastAPI', 'Redis', 'Qdrant', 'Tree-sitter'],
       tags: ['Agentic AI', 'Retrieval', 'Backend'],
@@ -153,6 +164,7 @@ export const portfolioData = {
       index: '02',
       title: 'Orchestra',
       tagline: 'Agentic AI platform where every run is a replayable record',
+      pitch: 'A chat platform where AI agents use tools and documents - and every run can be replayed step by step with its cost and latency.',
       year: '2026',
       description:
         'An agentic AI platform built around durability: every run is a replayable execution record carrying per-step cost and latency. It spans three pipelines - direct chat, tool-augmented reasoning via LangGraph, and multi-agent orchestration.',
@@ -189,6 +201,7 @@ export const portfolioData = {
       index: '03',
       title: 'API Reliability Lab',
       tagline: 'Full-stack SaaS that load-tests public APIs and scores their risk',
+      pitch: 'Enter any public API URL - it fires concurrent requests, measures how fast and reliable it is, and explains the risk.',
       year: '2026',
       description:
         'A production SaaS that load-tests public APIs with 1-20 concurrent requests, streams live progress over SSE, and computes p50/p95 latency and error rate per run - then explains the result.',
@@ -200,9 +213,9 @@ export const portfolioData = {
         'SSRF-safe validation, SHA-256-hashed API keys and tiered rate limiting.',
       ],
       metrics: [
+        { value: '22 + 5', label: 'Unit + e2e tests in CI' },
+        { value: '1-20', label: 'Concurrent requests per test' },
         { value: 'p50/p95', label: 'Latency per run' },
-        { value: '22', label: 'Vitest unit tests' },
-        { value: '5', label: 'Playwright e2e tests' },
       ],
       tech: ['Next.js', 'PostgreSQL', 'Prisma', 'Redis', 'OpenAI'],
       tags: ['SaaS', 'Backend', 'Cloud'],
@@ -222,17 +235,18 @@ export const portfolioData = {
   ],
 
   ask: {
-    index: '04 / Ask',
+    index: '05 / Ask',
     title: 'Still have questions?',
     intro:
-      'You have just read three systems. BharathiGPT is grounded in the same material - the projects, their architecture, the résumé and the publication. It answers from that, and says so when it does not know.',
+      'You have seen the work. BharathiGPT is grounded in the same material - the projects, their architecture, the résumé and the publication. It answers from that, and says so when it does not know.',
+    // The first three appear under the closing call to action.
     starters: [
+      'Is she a fit for a backend role?',
+      'Which project best demonstrates backend depth?',
       'How does the hybrid retrieval in CodeAtlas work?',
       'What happens when the vector store fails?',
       'Why is every Orchestra run replayable?',
-      'Which project best demonstrates backend depth?',
       'What did she build at the Meteorological Department?',
-      'Is she a fit for a backend role?',
     ],
   },
 
@@ -269,8 +283,25 @@ export const portfolioData = {
 
   experience: [
     {
-      year: 'Nov 2024',
+      year: 'Aug 2026 - Present',
+      role: 'AI/ML Intern',
+      summary: 'AI-driven network automation with a verify-before-execute pipeline for AI decisions.',
+      org: 'ERNET India',
+      unit: 'Chennai',
+      title: 'AI/ML Intern - ERNET India, Chennai (Aug 2026 - Present)',
+      description:
+        'Building AI-driven network automation in Python, where an AI agent reads live telemetry and topology and proposes fixes, and a verify-before-execute pipeline checks every decision before a controller executes it.',
+      highlights: [
+        'Building AI-driven network automation in Python: an AI agent reads live telemetry and topology and proposes fixes (rerouting, failover) for congestion, latency, packet loss and link failures.',
+        'Engineering a verify-before-execute pipeline: AI decisions are bound to the current network state via cryptographic hashing, signed with COSE/CBOR, and checked for integrity, freshness, policy, path feasibility and safety before a controller executes them.',
+        'Validated the full loop on an emulated multi-path network (primary/backup routing paths) across 9 fault-injection scenarios, including link failures, stale or tampered decisions, policy violations, and infeasible or unsafe paths.',
+      ],
+      stack: ['Python', 'AI agents', 'COSE / CBOR', 'Network emulation'],
+    },
+    {
+      year: 'Nov - Dec 2024',
       role: 'Software Development Intern',
+      summary: 'Terrain-aware radar propagation and beam-blockage analysis for Doppler radar site selection.',
       org: 'India Meteorological Department',
       unit: 'Doppler Weather Radar',
       title: 'Software Development Intern - India Meteorological Department (Doppler Weather Radar)',
@@ -283,8 +314,9 @@ export const portfolioData = {
       stack: ['Python', 'GDAL', 'Rasterio', 'GeoPandas', 'wradlib', 'QGIS'],
     },
     {
-      year: 'Aug 2024',
+      year: 'Aug - Oct 2024',
       role: 'Machine Learning Intern',
+      summary: 'End-to-end ML pipelines for prediction, clustering and recommendation.',
       org: 'Cognifyz Technologies',
       unit: '',
       title: 'Machine Learning Intern - Cognifyz Technologies',
@@ -317,9 +349,9 @@ export const portfolioData = {
     total: '1,600+',
     summary: 'Data Structures & Algorithms problems solved',
     platforms: [
-      { name: 'SkillRack', count: 745, href: 'https://www.skillrack.com/' },
-      { name: 'CodeChef', count: 568, href: 'https://www.codechef.com/' },
-      { name: 'LeetCode', count: 331, href: 'https://leetcode.com/' },
+      { name: 'SkillRack', count: 745, href: 'https://www.skillrack.com/faces/resume.xhtml?id=431024&key=ee9ce5acc4bbd02096dd68255cd0a008c76ae943' },
+      { name: 'CodeChef', count: 568, href: 'https://www.codechef.com/users/bharathis28' },
+      { name: 'LeetCode', count: 331, href: 'https://leetcode.com/u/bharathis28/' },
     ],
   },
 
@@ -415,17 +447,24 @@ export const portfolioData = {
         aliases: ['acdof', 'ieee', 'publication', 'research', 'paper', 'icsss'],
       },
       {
+        id: 'experience-ernet',
+        type: 'experience',
+        label: 'ERNET India',
+        summary: 'AI/ML Intern at ERNET India, Chennai, from August 2026 to the present - her current role. Builds AI-driven network automation in Python with a verify-before-execute pipeline (state-bound hashes, COSE/CBOR signing, integrity/freshness/policy/feasibility/safety checks), validated across 9 fault-injection scenarios on an emulated multi-path network.',
+        aliases: ['ernet', 'ernet india', 'current internship', 'current role', 'aiml internship', 'ai/ml intern'],
+      },
+      {
         id: 'experience-imd',
         type: 'experience',
         label: 'India Meteorological Department',
-        summary: 'Software Development Intern, Nov 2024. Terrain-aware radar propagation for Doppler weather radar siting using JAXA DEM/DSM GeoTIFF data with GDAL, Rasterio, GeoPandas, wradlib and QGIS.',
+        summary: 'Software Development Intern, Nov - Dec 2024. Terrain-aware radar propagation for Doppler weather radar siting using JAXA DEM/DSM GeoTIFF data with GDAL, Rasterio, GeoPandas, wradlib and QGIS.',
         aliases: ['imd', 'doppler weather radar', 'weather radar', 'internship', 'meteorological'],
       },
       {
         id: 'experience-cognifyz',
         type: 'experience',
         label: 'Cognifyz Technologies',
-        summary: 'Machine Learning Intern, Aug 2024. End-to-end ML pipelines for prediction, clustering and recommendation with scikit-learn, plus interpretability dashboards and anomaly detection.',
+        summary: 'Machine Learning Intern, Aug - Oct 2024. End-to-end ML pipelines for prediction, clustering and recommendation with scikit-learn, plus interpretability dashboards and anomaly detection.',
         aliases: ['cognifyz', 'ml internship', 'machine learning internship'],
       },
       {
@@ -470,6 +509,7 @@ export const portfolioData = {
       { from: 'project-orchestra', to: 'theme-backend-systems', relation: 'demonstrates', weight: 5 },
       { from: 'project-api-reliability-lab', to: 'theme-backend-systems', relation: 'demonstrates', weight: 5 },
       { from: 'publication-acdof', to: 'skill-cloud', relation: 'reviews', weight: 4 },
+      { from: 'experience-ernet', to: 'education-cit', relation: 'during', weight: 3 },
       { from: 'experience-imd', to: 'education-cit', relation: 'during', weight: 3 },
       { from: 'experience-cognifyz', to: 'education-cit', relation: 'during', weight: 3 },
       { from: 'theme-problem-solving', to: 'education-cit', relation: 'alongside', weight: 3 },
@@ -478,11 +518,10 @@ export const portfolioData = {
 
   contact: {
     intro:
-      'Open to backend and AI-systems roles from 2027, and to conversations about retrieval infrastructure, agent execution models, or anything above.',
+      'Open to SDE, backend and AI roles from 2027. Email is the fastest way to reach me.',
     email: 'bharathisenthilkumar28@gmail.com',
     emailComposeUrl:
       'https://mail.google.com/mail/?view=cm&fs=1&to=bharathisenthilkumar28@gmail.com',
-    phone: '+91 7010687647',
     location: 'Chennai, India',
     footer: 'Designed & built by Bharathi S',
   },

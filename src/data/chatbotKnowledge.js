@@ -388,7 +388,11 @@ const detailDocuments = [
   })),
   ...portfolioData.experience.map((exp) => buildDocument({
     id: `experience-${exp.year}`,
-    graphId: exp.title.includes('Meteorological') ? 'experience-imd' : 'experience-cognifyz',
+    graphId: exp.org.includes('ERNET')
+      ? 'experience-ernet'
+      : exp.org.includes('Meteorological')
+        ? 'experience-imd'
+        : 'experience-cognifyz',
     source: 'Experience',
     title: exp.title,
     text: `${exp.year}. ${exp.description}`,
@@ -409,7 +413,7 @@ export const knowledgeDocuments = [...semanticChunks, ...detailDocuments];
 
 // Embeddings & semantic retrieval helpers (browser-side, cached)
 // v2: bumped after migrating from textembedding-gecko → text-embedding-004
-const EMBEDDINGS_STORAGE_KEY = 'bharathi-embeddings-v2';
+const EMBEDDINGS_STORAGE_KEY = 'bharathi-gpt-embeddings-v2';
 const cosineSimilarity = (a = [], b = []) => {
   if (!a || !b || a.length !== b.length) return 0;
   let dot = 0, na = 0, nb = 0;
@@ -426,61 +430,48 @@ const readEmbeddingsCache = () => {
 };
 const writeEmbeddingsCache = (obj) => { try { window.sessionStorage.setItem(EMBEDDINGS_STORAGE_KEY, JSON.stringify(obj)); } catch { void 0; } };
 
-const fetchOpenAIEmbedding = async (apiKey, input, model = 'text-embedding-3-small') => {
-  const res = await fetch('https://api.openai.com/v1/embeddings', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` }, body: JSON.stringify({ model, input }) });
-  if (!res.ok) throw new Error('OpenAI embedding failed');
-  const d = await res.json();
-  return d?.data?.[0]?.embedding || null;
-};
-// Uses the current Gemini Embeddings API: text-embedding-004 via embedContent.
-// The older textembedding-gecko/:embedText endpoint is deprecated and returns 404.
-const fetchGeminiEmbedding = async (apiKey, input, model = 'text-embedding-004') => {
+// Embeddings go through /api/gemini so the key stays on the server. One
+// batched call covers every document; a failure returns nulls and retrieval
+// falls back to the lexical path below.
+const fetchEmbeddings = async (texts) => {
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:embedContent?key=${apiKey}`;
-    const res = await fetch(url, {
+    const res = await fetch('/api/gemini', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: `models/${model}`,
-        content: { parts: [{ text: input }] },
-      }),
+      body: JSON.stringify({ op: 'embed', texts }),
     });
     if (!res.ok) {
-      if (import.meta.env.DEV) console.warn('[BharathiGPT] Gemini embedding error', res.status, await res.text());
-      return null;
+      if (import.meta.env.DEV) console.warn('[BharathiGPT] embedding error', res.status);
+      return texts.map(() => null);
     }
     const d = await res.json();
-    return d?.embedding?.values || null;
+    return Array.isArray(d?.embeddings) ? d.embeddings : texts.map(() => null);
   } catch (err) {
-    if (import.meta.env.DEV) console.warn('[BharathiGPT] Gemini embedding threw', err);
-    return null;
+    if (import.meta.env.DEV) console.warn('[BharathiGPT] embedding threw', err);
+    return texts.map(() => null);
   }
 };
+
+const remoteModelEnabled = () =>
+  String(import.meta.env.VITE_BHARATHI_GPT_PROVIDER || '').toLowerCase() !== 'local';
 
 const ensureDocumentEmbeddings = async () => {
   const cache = readEmbeddingsCache();
   const missing = knowledgeDocuments.filter((d) => !cache[d.id]);
-  if (missing.length === 0) return cache;
-  const openAiKey = String(import.meta.env.VITE_OPENAI_API_KEY || '');
-  const geminiKey = String(import.meta.env.VITE_GEMINI_API_KEY || '');
-  for (const doc of missing) {
-    try {
-      const text = `${doc.title}\n${doc.text}`;
-      let emb = null;
-      if (openAiKey) emb = await fetchOpenAIEmbedding(openAiKey, text);
-      else if (geminiKey) emb = await fetchGeminiEmbedding(geminiKey, text);
-      if (emb && Array.isArray(emb)) cache[doc.id] = emb;
-    } catch { void 0; }
-  }
+  if (missing.length === 0 || !remoteModelEnabled()) return cache;
+  const vectors = await fetchEmbeddings(missing.map((doc) => `${doc.title}
+${doc.text}`.slice(0, 4000)));
+  missing.forEach((doc, i) => {
+    if (Array.isArray(vectors[i])) cache[doc.id] = vectors[i];
+  });
   writeEmbeddingsCache(cache);
   return cache;
 };
 
 const getQueryEmbedding = async (query) => {
-  const openAiKey = String(import.meta.env.VITE_OPENAI_API_KEY || '');
-  const geminiKey = String(import.meta.env.VITE_GEMINI_API_KEY || '');
-  try { if (openAiKey) return await fetchOpenAIEmbedding(openAiKey, query); if (geminiKey) return await fetchGeminiEmbedding(geminiKey, query); } catch { return null; }
-  return null;
+  if (!remoteModelEnabled() || !query) return null;
+  const [vector] = await fetchEmbeddings([query.slice(0, 4000)]);
+  return Array.isArray(vector) ? vector : null;
 };
 
 export const retrieveKnowledgeSnippets = async (query, limit = 5) => {
@@ -642,12 +633,12 @@ export const composeGroundedFallback = (query, ragContext) => {
     if (nq.includes('different from a generic student profile')) {
       return [
         'Bharathi is not just listing coursework or toy demos.',
-        `Her profile combines ${strongestProject.title}, ${backendProject.title} and ${saasProject.title} with an IEEE ICSSS 2025 publication, internships at India Meteorological Department and Cognifyz Technologies, and 1,600+ DSA problems solved.`,
+        `Her profile combines ${strongestProject.title}, ${backendProject.title} and ${saasProject.title} with an IEEE ICSSS 2025 publication, a current AI/ML internship at ERNET India (Aug 2026 - present), earlier internships at India Meteorological Department and Cognifyz Technologies, and 1,600+ DSA problems solved.`,
       ].join(' ');
     }
 
     if (nq.includes('learning trajectory')) {
-      return 'Bharathi’s trajectory moves from ML internship work (Cognifyz, Aug 2024) to geospatial radar engineering (India Meteorological Department, Nov 2024), then into published research (IEEE ICSSS 2025) and on to shipped AI systems - API Reliability Lab, then Orchestra and CodeAtlas. Each step adds backend depth and stronger system-design judgment.';
+      return 'Bharathi’s trajectory moves from ML internship work (Cognifyz, Aug - Oct 2024) to geospatial radar engineering (India Meteorological Department, Nov - Dec 2024), then into published research (IEEE ICSSS 2025), shipped AI systems - API Reliability Lab, then Orchestra and CodeAtlas - and now an AI/ML internship at ERNET India, Chennai (Aug 2026 - present). Each step adds backend depth and stronger system-design judgment.';
     }
 
     return '';

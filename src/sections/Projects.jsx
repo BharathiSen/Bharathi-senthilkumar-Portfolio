@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { FaGithub } from 'react-icons/fa';
@@ -11,153 +11,138 @@ const EASE = [0.22, 1, 0.36, 1];
 const detailHref = (project) =>
   `${window.location.origin}${window.location.pathname}?projectDetail=${encodeURIComponent(project.title)}`;
 
+/**
+ * Three cards side by side. Each carries what a recruiter acts on - what it
+ * is, one number, and the live demo - and the full write-up stays one click
+ * away on the detail page.
+ */
 const Projects = () => {
   const projects = portfolioData.projects;
-  const [activeFilter, setActiveFilter] = useState('All');
 
-  // Filters are derived from the tags on the data itself - no title
-  // string-matching, so a project can never land in the wrong bucket.
-  const filters = useMemo(() => {
-    const seen = [];
-    projects.forEach((project) => {
-      (project.tags || []).forEach((tag) => {
-        if (!seen.includes(tag)) seen.push(tag);
-      });
-    });
-    return ['All', ...seen];
-  }, [projects]);
+  // There are no filter chips for three projects, but BharathiGPT can still
+  // point at a theme: matching cards stay lit and the rest dim.
+  const [focusTag, setFocusTag] = useState(null);
 
-  const visible = useMemo(
-    () =>
-      activeFilter === 'All'
-        ? projects
-        : projects.filter((project) => (project.tags || []).includes(activeFilter)),
-    [projects, activeFilter],
-  );
-
-  // BharathiGPT can drive the filter from the command bar.
   useEffect(() => {
     const handleAction = (event) => {
       const { action, payload } = event.detail || {};
       if (action !== 'FILTER_PROJECTS' || !payload) return;
 
-      const match = filters.find(
-        (filter) => filter.toLowerCase() === String(payload).toLowerCase(),
+      const tag = String(payload).toLowerCase();
+      const known = projects.some((p) =>
+        (p.tags || []).some((t) => t.toLowerCase() === tag),
       );
-      setActiveFilter(match || 'All');
+      setFocusTag(known && tag !== 'all' ? tag : null);
       document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
     };
 
     window.addEventListener('portfolio-action', handleAction);
     return () => window.removeEventListener('portfolio-action', handleAction);
-  }, [filters]);
+  }, [projects]);
+
+  const isDimmed = (project) =>
+    focusTag !== null &&
+    !(project.tags || []).some((t) => t.toLowerCase() === focusTag);
 
   return (
-    <section id="projects" className="section section--major">
+    <section id="projects" className="section">
       <div className="shell">
         <SectionHead
-          index="03 / Selected work"
-          title="Systems, shipped"
-          meta={`${String(projects.length).padStart(2, '0')} projects · all live`}
+          index="Selected work"
+          title="Projects"
+          meta={
+            focusTag ? (
+              <button type="button" className="pj-clear" onClick={() => setFocusTag(null)}>
+                Showing {focusTag} · clear
+              </button>
+            ) : (
+              `${projects.length} projects · all live`
+            )
+          }
         />
 
-        <div className="pj-filters" role="group" aria-label="Filter projects">
-          {filters.map((filter) => (
-            <button
-              key={filter}
-              type="button"
-              className="pj-filter"
-              data-active={activeFilter === filter}
-              aria-pressed={activeFilter === filter}
-              onClick={() => setActiveFilter(filter)}
-            >
-              {filter}
-            </button>
-          ))}
-        </div>
+        <div className="pj-grid">
+          {projects.map((project, i) => {
+            const lead = project.metrics[0];
+            return (
+              <motion.article
+                key={project.id}
+                className="pj-card"
+                data-dim={isDimmed(project)}
+                initial={{ opacity: 0.35, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{ duration: 0.5, delay: i * 0.06, ease: EASE }}
+              >
+                {project.shot && (
+                  <a
+                    className="pj-shot"
+                    href={project.demo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                  >
+                    <img
+                      src={project.shot.src}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </a>
+                )}
 
-        <div className="pj-list">
-          {visible.map((project, i) => (
-            <motion.article
-              key={project.id}
-              className="pj-row"
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.5, delay: i * 0.06, ease: EASE }}
-            >
-              <div className="pj-head">
-                <span className="pj-num">{project.index}</span>
+                <div className="pj-body">
+                  <div className="pj-top">
+                    <h3 className="pj-title">{project.title}</h3>
+                    <span className="pj-year">{project.year}</span>
+                  </div>
 
-                <div className="pj-main">
-                  <h3 className="pj-title">{project.title}</h3>
-                  <span className="pj-tagline">{project.tagline}</span>
-                  <span className="pj-stack">{project.tech.join('  ·  ')}</span>
+                  <p className="pj-pitch">{project.pitch || project.tagline}</p>
+
+                  {lead && (
+                    <p className="pj-lead">
+                      <b>{lead.value}</b>
+                      <span>{lead.label}</span>
+                    </p>
+                  )}
+
+                  <p className="pj-stack">{project.tech.join(' · ')}</p>
                 </div>
 
-                <span className="pj-metrics" aria-hidden="true">
-                  {project.metrics.map((metric) => (
-                    <span key={metric.label} className="pj-metric">
-                      <b>{metric.value}</b>
-                      <i>{metric.label}</i>
-                    </span>
-                  ))}
-                </span>
+                <div className="pj-actions">
+                  <a
+                    href={project.demo}
+                    className="pj-btn pj-btn--live"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Live demo <ArrowUpRight size={14} />
+                  </a>
+                  <a
+                    href={project.github}
+                    className="pj-btn"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${project.title} source on GitHub`}
+                  >
+                    <FaGithub size={14} /> Source
+                  </a>
+                  <a
+                    href={detailHref(project)}
+                    className="pj-more"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    How it works <ArrowUpRight size={13} />
+                  </a>
+                </div>
 
-                <span className="pj-year">{project.year}</span>
-              </div>
-
-              <div className="pj-bar">
-                <a
-                  href={project.demo}
-                  className="pj-bar-link pj-bar-link--live"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Live <ArrowUpRight size={14} />
-                </a>
-                <a
-                  href={project.github}
-                  className="pj-bar-link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <FaGithub size={14} /> Source
-                </a>
-                {/* The full write-up - highlights, architecture, deployment -
-                    opens in its own tab, so the scroll position here survives. */}
-                <a
-                  href={detailHref(project)}
-                  className="pj-bar-link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  View more <ArrowUpRight size={14} />
-                </a>
-              </div>
-
-              {project.shot && (
-                <figure className="pj-shot">
-                  <img
-                    src={project.shot.src}
-                    alt={project.shot.alt}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </figure>
-              )}
-            </motion.article>
-          ))}
+                {project.demoNote && <p className="pj-note">{project.demoNote}</p>}
+              </motion.article>
+            );
+          })}
         </div>
-
-        {visible.length === 0 && (
-          <p className="pj-empty">
-            Nothing tagged <b>{activeFilter}</b>.{' '}
-            <button type="button" onClick={() => setActiveFilter('All')}>
-              Show all projects
-            </button>
-          </p>
-        )}
       </div>
     </section>
   );

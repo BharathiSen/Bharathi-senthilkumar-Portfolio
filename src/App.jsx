@@ -4,13 +4,9 @@ import Navbar from './components/Navbar';
 import ClickSpark from './components/ClickSpark';
 import CommandBar from './components/CommandBar';
 import Hero from './sections/Hero';
-import About from './sections/About';
 import Skills from './sections/Skills';
 import Projects from './sections/Projects';
-import Writing from './sections/Writing';
 import Experience from './sections/Experience';
-import Credentials from './sections/Credentials';
-import Ask from './sections/Ask';
 import Contact from './sections/Contact';
 import ProjectDetail from './sections/ProjectDetail';
 import './index.css';
@@ -64,16 +60,14 @@ function App() {
 
         <main id="main">
           <Hero onAskAssistant={openAssistant} />
-          <About />
-          <Skills />
+          {/* A five-part landing page: who, what she built, where she
+              worked, what she works with, and how to reach her. */}
           <Projects />
-          <Ask onOpen={openAssistant} onAsk={askAssistant} />
-          <Writing />
           <Experience />
-          <Credentials />
+          <Skills />
         </main>
 
-        <Contact />
+        <Contact onOpen={openAssistant} onAsk={askAssistant} />
 
         <CommandBar
           open={assistantOpen}

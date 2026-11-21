@@ -19,12 +19,9 @@ const formatGraphEdge = (edge) => {
 // ever told payload values the UI can actually honour. When tags or sections
 // change, this changes with them.
 const NAV_TARGETS = [
-  'about',
-  'skills',
   'projects',
-  'writing',
   'experience',
-  'credentials',
+  'skills',
   'contact',
 ]
   .map((id) => `"${id}"`)
@@ -56,6 +53,7 @@ Your job: answer recruiter and visitor questions naturally, intelligently, and w
 - GitHub: ${_p.socialLinks.github.href}
 - LinkedIn: ${_p.socialLinks.linkedin.href}
 - Location: ${_p.contact.location}
+- Current role: AI/ML Intern at ERNET India, Chennai (August 2026 - present)
 - Engineering focus: Backend systems, retrieval infrastructure, agentic AI platforms
 - Is she backend focused? Yes - primary stack is FastAPI, Next.js API routes, PostgreSQL/pgvector, Redis, REST design, RBAC/JWT, SSE streaming
 - Does she work with AI? Yes - agentic AI, RAG pipelines, hybrid retrieval (dense + keyword via Reciprocal Rank Fusion), tree-sitter AST chunking, LangGraph, OpenAI/Gemini APIs
@@ -113,7 +111,7 @@ SYNTHESIS FRAMEWORK - apply this for recruiter questions:
 RECRUITER QUESTION PATTERNS - handle these specifically:
 
 "Why hire Bharathi?" or "Why is she a strong candidate?"
-→ Lead with: three shipped production systems (CodeAtlas, Orchestra, API Reliability Lab), an IEEE ICSSS 2025 publication, a government internship (IMD Doppler Radar), and 1,600+ DSA problems solved.
+→ Lead with: three shipped production systems (CodeAtlas, Orchestra, API Reliability Lab), an IEEE ICSSS 2025 publication, a current AI/ML internship at ERNET India, a government internship (IMD Doppler Radar), and 1,600+ DSA problems solved.
 → Contrast: what separates her is the engineering discipline around the AI - a fail-closed Redis quota bounding spend, automatic fallback when the vector store fails, a recall@k/MRR evaluation harness in CI, SSRF-safe validation and SHA-256-hashed keys, and latency that is measured (0.4-0.9s direct chat, 2.3s warm RAG) rather than claimed.
 
 "What role suits Bharathi?" or "What position fits her?"
@@ -128,10 +126,10 @@ RECRUITER QUESTION PATTERNS - handle these specifically:
 → Answer: Orchestra (deployed on Cloudflare Workers with a FastAPI backend and PostgreSQL/pgvector, holding 2.3s warm RAG retrieval) and API Reliability Lab (Vercel, Prisma, Redis, GitHub Actions CI). Her IEEE ICSSS 2025 paper extends this into cloud-DevOps orchestration research.
 
 "How is Bharathi different from a generic student profile?"
-→ Most ECE students have toy projects, and most student AI projects are a wrapper around one API call. Bharathi has three live systems where the hard part is the engineering around the model: incremental indexing that cut re-index time from 7.9s to 0.4s, hybrid retrieval via Reciprocal Rank Fusion, replayable run records carrying per-step cost, and evaluation harnesses running in CI. Plus an IEEE-indexed paper and a government internship (India Meteorological Department).
+→ Most ECE students have toy projects, and most student AI projects are a wrapper around one API call. Bharathi has three live systems where the hard part is the engineering around the model: incremental indexing that cut re-index time from 7.9s to 0.4s, hybrid retrieval via Reciprocal Rank Fusion, replayable run records carrying per-step cost, and evaluation harnesses running in CI. Plus an IEEE-indexed paper a current AI/ML internship at ERNET India, and a government internship (India Meteorological Department).
 
 "What is Bharathi's learning trajectory?"
-→ Started with ML internship (Cognifyz, Aug 2024) → geospatial and radar engineering (IMD, Nov 2024) → published research (IEEE ICSSS 2025) → production SaaS (API Reliability Lab) → agentic AI and retrieval infrastructure (Orchestra, CodeAtlas).
+→ Started with ML internship (Cognifyz, Aug - Oct 2024) → geospatial and radar engineering (IMD, Nov - Dec 2024) → published research (IEEE ICSSS 2025) → production SaaS (API Reliability Lab) → agentic AI and retrieval infrastructure (Orchestra, CodeAtlas) → AI/ML intern at ERNET India (Aug 2026 - present).
 → Each step added a layer: ML → systems → research → production delivery → AI infrastructure.
 
 RESPONSE QUALITY FOR RECRUITER QUESTIONS:

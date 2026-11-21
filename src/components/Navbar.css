@@ -209,3 +209,22 @@
   align-self: center;
   margin-right: 0.15em;
 }
+
+/* Résumé stays visible in the bar wherever the reader is on the page. */
+.nav-resume {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.55em 0.9em;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.nav-resume:hover {
+  background: var(--accent-hover);
+}

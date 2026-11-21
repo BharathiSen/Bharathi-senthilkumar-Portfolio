@@ -13,48 +13,12 @@ import { portfolioData } from '../data/portfolioData';
 const STORAGE_KEY = 'bharathi-gpt-cache-v1';
 const HISTORY_LIMIT = 20;
 
+// The model is called through /api/gemini, which holds the API key on the
+// server. No key ever reaches the browser. Set VITE_BHARATHI_GPT_PROVIDER=local
+// to skip the network entirely and answer from the local knowledge base.
 const getProviderConfig = () => {
   const explicitProvider = String(import.meta.env.VITE_BHARATHI_GPT_PROVIDER || '').toLowerCase();
-  const openAiKey = String(import.meta.env.VITE_OPENAI_API_KEY || '');
-  const geminiKey = String(import.meta.env.VITE_GEMINI_API_KEY || '');
-
-  if (explicitProvider === 'openai' || explicitProvider === 'gemini') {
-    return {
-      provider: explicitProvider,
-      openAiKey,
-      geminiKey,
-      openAiModel: String(import.meta.env.VITE_OPENAI_MODEL || 'gpt-4o-mini'),
-      geminiModel: String(import.meta.env.VITE_GEMINI_MODEL || 'gemini-1.5-flash'),
-    };
-  }
-
-  if (openAiKey) {
-    return {
-      provider: 'openai',
-      openAiKey,
-      geminiKey,
-      openAiModel: String(import.meta.env.VITE_OPENAI_MODEL || 'gpt-4o-mini'),
-      geminiModel: String(import.meta.env.VITE_GEMINI_MODEL || 'gemini-1.5-flash'),
-    };
-  }
-
-  if (geminiKey) {
-    return {
-      provider: 'gemini',
-      openAiKey,
-      geminiKey,
-      openAiModel: String(import.meta.env.VITE_OPENAI_MODEL || 'gpt-4o-mini'),
-      geminiModel: String(import.meta.env.VITE_GEMINI_MODEL || 'gemini-1.5-flash'),
-    };
-  }
-
-  return {
-    provider: 'local',
-    openAiKey,
-    geminiKey,
-    openAiModel: String(import.meta.env.VITE_OPENAI_MODEL || 'gpt-4o-mini'),
-    geminiModel: String(import.meta.env.VITE_GEMINI_MODEL || 'gemini-1.5-flash'),
-  };
+  return { provider: explicitProvider === 'local' ? 'local' : 'gemini', model: 'server' };
 };
 
 const readCache = () => {
@@ -82,81 +46,32 @@ const writeCache = (cache) => {
 
 const buildCacheKey = (provider, model, query, contextText) => [provider, model, query, contextText].join('::');
 
-const parseOpenAIResponse = async (response) => {
-  const data = await response.json();
-  return data?.choices?.[0]?.message?.content?.trim() || '';
-};
-
-const parseGeminiResponse = async (response) => {
-  const data = await response.json();
-  const parts = data?.candidates?.[0]?.content?.parts || [];
-  return parts.map((part) => part?.text || '').join(' ').trim();
-};
-
 const formatChatHistory = (messages) => messages
   .map((message) => `${message.role === 'user' ? 'User' : 'BharathiGPT'}: ${message.content}`)
   .join('\n');
 
-const generateWithOpenAI = async ({ apiKey, model, systemPrompt, userPrompt, conversationHistory }) => {
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model,
-      temperature: 0.2,
-      max_tokens: 220,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        ...(conversationHistory ? [{ role: 'user', content: `Conversation history for context only:\n${conversationHistory}` }] : []),
-        { role: 'user', content: userPrompt },
-      ],
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`OpenAI request failed (${response.status})`);
-  }
-
-  return parseOpenAIResponse(response);
-};
-
-const generateWithGemini = async ({ apiKey, model, systemPrompt, userPrompt, conversationHistory }) => {
+const generateWithGemini = async ({ systemPrompt, userPrompt, conversationHistory }) => {
   // userPrompt already contains the fully composed Master Prompt payload
   // (background context + [USER'S REAL-TIME QUERY] boundary)
-  const fullUserContent = conversationHistory
-    ? `Recent Conversation History:\n${conversationHistory}\n\n${userPrompt}`
+  const userContent = conversationHistory
+    ? `Recent Conversation History:
+${conversationHistory}
+
+${userPrompt}`
     : userPrompt;
 
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+  const response = await fetch('/api/gemini', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      systemInstruction: {
-        parts: [{ text: systemPrompt }],
-      },
-      contents: [
-        {
-          role: 'user',
-          parts: [{ text: fullUserContent }],
-        },
-      ],
-      generationConfig: {
-        temperature: 0.25,
-        maxOutputTokens: 400,
-      },
-    }),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ op: 'generate', systemPrompt, userContent }),
   });
 
   if (!response.ok) {
-    throw new Error(`Gemini request failed (${response.status})`);
+    throw new Error(`Assistant request failed (${response.status})`);
   }
 
-  return parseGeminiResponse(response);
+  const data = await response.json();
+  return data?.text || '';
 };
 
 const useBharathiGpt = () => {
@@ -188,7 +103,7 @@ const useBharathiGpt = () => {
     const conversationHistory = formatChatHistory(messagesRef.current.slice(-8));
     const cacheKey = buildCacheKey(
       providerConfig.provider,
-      providerConfig.openAiModel || providerConfig.geminiModel,
+      providerConfig.model,
       query,
       `${ragContext.contextText}::${conversationHistory}`,
     );
@@ -220,22 +135,8 @@ const useBharathiGpt = () => {
     let responseText = '';
 
     try {
-      if (providerConfig.provider === 'openai' && providerConfig.openAiKey) {
-        responseText = await generateWithOpenAI({
-          apiKey: providerConfig.openAiKey,
-          model: providerConfig.openAiModel,
-          systemPrompt,
-          userPrompt,
-          conversationHistory,
-        });
-      } else if (providerConfig.provider === 'gemini' && providerConfig.geminiKey) {
-        responseText = await generateWithGemini({
-          apiKey: providerConfig.geminiKey,
-          model: providerConfig.geminiModel,
-          systemPrompt,
-          userPrompt,
-          conversationHistory,
-        });
+      if (providerConfig.provider === 'gemini') {
+        responseText = await generateWithGemini({ systemPrompt, userPrompt, conversationHistory });
       }
     } catch {
       responseText = '';
@@ -253,7 +154,7 @@ const useBharathiGpt = () => {
     }
 
     return responseText;
-  }, [persistCache, providerConfig.geminiKey, providerConfig.geminiModel, providerConfig.openAiKey, providerConfig.openAiModel, providerConfig.provider]);
+  }, [persistCache, providerConfig.model, providerConfig.provider]);
 
   const sendMessage = useCallback(async (rawQuery) => {
     const trimmedQuery = rawQuery.trim();
@@ -275,8 +176,9 @@ const useBharathiGpt = () => {
       let cleanText = responseText;
       let actionObj = null;
       
-      // Parse potential action enclosed in ||| ... |||
-      const actionRegex = /\|\|\|(.*?)\|\|\|/s;
+      // Parse a trailing action enclosed in ||| ... ||| (models sometimes
+      // emit two pipes instead of three, so accept either).
+      const actionRegex = /\|{2,3}\s*(\{.*?\})\s*\|{2,3}/s;
       const match = responseText.match(actionRegex);
       
       if (match) {
@@ -310,12 +212,8 @@ const useBharathiGpt = () => {
           // Take the URL from the bundler-resolved asset. A literal
           // /src/assets/... path only exists in dev; the production build
           // emits a content-hashed filename, so hardcoding it 404s live.
-          const link = document.createElement('a');
-          link.href = portfolioData.hero.buttons.resume.href;
-          link.download = portfolioData.hero.buttons.resume.download;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
+          // Opens in a new tab, matching the résumé buttons.
+          window.open(portfolioData.hero.buttons.resume.href, '_blank', 'noopener,noreferrer');
         }
       }
     } catch (err) {

@@ -20,15 +20,16 @@ HI = (255, 255, 255)
 MID = (180, 184, 191)
 LOW = (141, 148, 158)
 RULE = (38, 40, 44)
+ACCENT = (74, 222, 128)  # --accent, #4ade80
 
 NAME = "BHARATHI"
 ROLE = "Backend & AI Systems Engineer"
 STRIP_L = "BHARATHI S   ·   CHENNAI, INDIA"
-STRIP_R = "OPEN TO 2027 ROLES"
-SUMMARY = "Retrieval and agent infrastructure that survives production."
+STRIP_R = "OPEN TO SDE / BACKEND / AI ROLES · 2027"
+SUMMARY = "AI/ML intern at ERNET India. Backend APIs and AI apps with FastAPI, PostgreSQL, Redis."
 STATS = [
     ("1,600+", "DSA SOLVED"),
-    ("3", "SYSTEMS SHIPPED"),
+    ("3", "LIVE PROJECTS"),
     ("8.9", "CGPA / 10"),
     ("1", "IEEE PUBLICATION"),
 ]
@@ -58,10 +59,10 @@ def main():
     # ── top strip ──
     y = PAD
     d.text((PAD, y), STRIP_L, font=mono_s, fill=LOW)
-    d.text((W - PAD - width_of(d, STRIP_R, mono_s), y), STRIP_R, font=mono_s, fill=HI)
+    d.text((W - PAD - width_of(d, STRIP_R, mono_s), y), STRIP_R, font=mono_s, fill=ACCENT)
     # status dot
     dot_x = W - PAD - width_of(d, STRIP_R, mono_s) - 20
-    d.ellipse([dot_x, y + 7, dot_x + 7, y + 14], fill=HI)
+    d.ellipse([dot_x, y + 7, dot_x + 7, y + 14], fill=ACCENT)
 
     y += 34
     d.line([(PAD, y), (W - PAD, y)], fill=RULE, width=1)
@@ -94,7 +95,7 @@ def main():
         x = PAD + col * i
         if i:
             d.line([(x - 24, base - 10), (x - 24, base + 48)], fill=RULE, width=1)
-        d.text((x, base), value, font=stat_num, fill=HI)
+        d.text((x, base), value, font=stat_num, fill=ACCENT)
         d.text((x, base + 42), label, font=stat_lab, fill=LOW)
 
     out = os.path.join(os.path.dirname(__file__), "..", "public", "og.png")

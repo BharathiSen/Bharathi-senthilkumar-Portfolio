@@ -1,21 +1,19 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
+import { portfolioData } from '../data/portfolioData';
 import './Navbar.css';
 
 const LINKS = [
   { id: 'hero', name: 'Index', num: '00' },
-  { id: 'about', name: 'About', num: '01' },
-  { id: 'skills', name: 'Stack', num: '02' },
-  { id: 'projects', name: 'Work', num: '03' },
-  { id: 'ask', name: 'Ask', num: '04' },
-  { id: 'writing', name: 'Research', num: '05' },
-  { id: 'experience', name: 'Experience', num: '06' },
-  { id: 'credentials', name: 'Credentials', num: '07' },
-  { id: 'contact', name: 'Contact', num: '08' },
+  { id: 'projects', name: 'Work' },
+  { id: 'experience', name: 'Experience' },
+  { id: 'skills', name: 'Skills' },
+  { id: 'contact', name: 'Contact' },
 ];
 
 const Navbar = () => {
+  const resume = portfolioData.hero.buttons.resume;
   const [scrolled, setScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [active, setActive] = useState('hero');
@@ -100,33 +98,29 @@ const Navbar = () => {
 
         <nav className="nav-desktop" aria-label="Sections">
           <ul>
-            {LINKS.slice(1).map((link) =>
-              link.id === 'ask' ? (
-                <li key={link.id}>
-                  <a
-                    href="#ask"
-                    className="nav-ask"
-                    data-active={active === link.id}
-                    aria-label="Ask BharathiGPT"
-                  >
-                    <span className="nav-ask-dot" aria-hidden="true" />
-                    Ask
-                  </a>
-                </li>
-              ) : (
-                <li key={link.id}>
-                  <a
-                    href={`#${link.id}`}
-                    className="nav-link"
-                    data-active={active === link.id}
-                    aria-current={active === link.id ? 'true' : undefined}
-                  >
-                    <span className="nav-link-num">{link.num}</span>
-                    {link.name}
-                  </a>
-                </li>
-              ),
-            )}
+            {LINKS.slice(1).map((link) => (
+              <li key={link.id}>
+                <a
+                  href={`#${link.id}`}
+                  className="nav-link"
+                  data-active={active === link.id}
+                  aria-current={active === link.id ? 'true' : undefined}
+                >
+                  {link.name}
+                </a>
+              </li>
+            ))}
+            {/* Always one click away, however far down the page. */}
+            <li>
+              <a
+                href={resume.href}
+                className="nav-resume"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Résumé ↗
+              </a>
+            </li>
           </ul>
         </nav>
 
@@ -157,15 +151,20 @@ const Navbar = () => {
                   data-active={active === link.id}
                   onClick={() => setIsOpen(false)}
                 >
-                  {link.id === 'ask' ? (
-                    <span className="nav-ask-dot" aria-hidden="true" />
-                  ) : (
-                    <span className="nav-link-num">{link.num}</span>
-                  )}
                   {link.name}
                 </a>
               </li>
             ))}
+            <li>
+              <a
+                href={resume.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setIsOpen(false)}
+              >
+                Résumé ↗
+              </a>
+            </li>
           </ul>
         </motion.nav>
       )}

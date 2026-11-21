@@ -2,56 +2,99 @@
   border-top: 1px solid var(--line-soft);
 }
 
-.xp-row {
-  display: grid;
-  grid-template-columns: 12rem minmax(0, 1fr);
-  gap: var(--space-6);
-  padding: var(--space-6) 0;
+.xp-item {
   border-bottom: 1px solid var(--line-hair);
 }
 
-.xp-when {
-  padding-top: 0.35em;
+/* ── the one-line row ── */
+
+.xp-line {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 0.9fr) minmax(0, 1.1fr) 1.5rem;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-5) 0;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.xp-line::-webkit-details-marker {
+  display: none;
+}
+
+.xp-line:hover .xp-role,
+.xp-line:focus-visible .xp-role {
+  color: var(--accent);
 }
 
 .xp-year {
   font-family: var(--font-mono);
   font-size: var(--step--2);
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-low);
   font-variant-numeric: tabular-nums;
 }
 
-.xp-what {
+/* The current role's dates carry the accent. */
+.xp-item:first-child .xp-year {
+  color: var(--accent);
+}
+
+.xp-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
   min-width: 0;
 }
 
 .xp-role {
   font-family: var(--font-display);
   font-variation-settings: 'wdth' 106, 'wght' 660;
-  font-size: var(--step-3);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-size: var(--step-1);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   color: var(--text-hi);
-  margin-bottom: var(--space-2);
+  transition: color var(--dur-fast) var(--ease);
 }
 
 .xp-org {
   font-size: var(--step--1);
   color: var(--text-mid);
-  margin: 0 0 var(--space-4);
 }
 
 .xp-unit {
   color: var(--text-faint);
 }
 
+.xp-summary {
+  font-size: var(--step--1);
+  line-height: 1.55;
+  color: var(--text-low);
+}
+
+.xp-chev {
+  color: var(--text-low);
+  justify-self: end;
+  transition: transform var(--dur-mid) var(--ease);
+}
+
+.xp-item[open] .xp-chev {
+  transform: rotate(180deg);
+}
+
+/* ── expanded detail ── */
+
+.xp-detail {
+  padding: 0 0 var(--space-5) calc(10rem + var(--space-5));
+}
+
 .xp-points {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  max-width: 62ch;
+  gap: var(--space-2);
+  max-width: 72ch;
   margin-bottom: var(--space-4);
 }
 
@@ -59,7 +102,7 @@
   position: relative;
   padding-left: var(--space-5);
   font-size: var(--step--1);
-  line-height: 1.65;
+  line-height: 1.6;
   color: var(--text-mid);
 }
 
@@ -90,13 +133,22 @@
 
 /* ═══════════════ RESPONSIVE ═══════════════ */
 
-@media (max-width: 760px) {
-  .xp-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
+@media (max-width: 860px) {
+  .xp-line {
+    grid-template-columns: minmax(0, 1fr) 1.5rem;
+    grid-template-areas:
+      'year chev'
+      'head chev'
+      'summary chev';
+    gap: var(--space-2);
   }
 
-  .xp-when {
-    padding-top: 0;
+  .xp-year { grid-area: year; }
+  .xp-head { grid-area: head; }
+  .xp-summary { grid-area: summary; }
+  .xp-chev { grid-area: chev; align-self: center; }
+
+  .xp-detail {
+    padding-left: 0;
   }
 }

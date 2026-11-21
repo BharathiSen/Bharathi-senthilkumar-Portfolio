@@ -1,9 +1,13 @@
+import { lazy, Suspense } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Mail } from 'lucide-react';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
-import LiquidEther from '../components/LiquidEther';
 import { portfolioData } from '../data/portfolioData';
 import './Hero.css';
+
+// three.js is the single heaviest dependency, and the fluid field is pure
+// decoration - load it in its own chunk after the page is already readable.
+const LiquidEther = lazy(() => import('../components/LiquidEther'));
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -22,6 +26,8 @@ const rise = {
 const Hero = ({ onAskAssistant }) => {
   const hero = portfolioData.hero;
   const social = portfolioData.socialLinks;
+  const portrait = portfolioData.about.image;
+  const contact = portfolioData.contact;
   const reduceMotion = useReducedMotion();
 
   return (
@@ -32,6 +38,7 @@ const Hero = ({ onAskAssistant }) => {
           simulation, so not rendering it is the only real way to stop it. */}
       <div className="hero-field" aria-hidden="true">
         {!reduceMotion && (
+          <Suspense fallback={null}>
           <LiquidEther
             colors={['#ffffff', '#bdbdbd', '#6e6e6e']}
             mouseForce={6}
@@ -50,6 +57,7 @@ const Hero = ({ onAskAssistant }) => {
             autoRampDuration={0.6}
             style={{ position: 'absolute', inset: 0 }}
           />
+          </Suspense>
         )}
         <div className="hero-field-veil" />
       </div>
@@ -62,7 +70,7 @@ const Hero = ({ onAskAssistant }) => {
       >
         {/* ── identity strip ── */}
         <motion.div className="hero-strip" variants={rise}>
-          <span>Bharathi S</span>
+          <span>{hero.fullName}</span>
           <span className="hero-strip-mid">{hero.location}</span>
           <span className="hero-strip-status">
             <i aria-hidden="true" />
@@ -75,31 +83,12 @@ const Hero = ({ onAskAssistant }) => {
           {hero.name}
         </motion.h1>
 
-        {/* ── asymmetric role / summary ── */}
+        {/* ── two columns: the pitch on the left, the portrait on the right ── */}
+        <div className="hero-body">
+        <div className="hero-copy">
         <motion.div className="hero-say" variants={rise}>
           <p className="hero-role">{hero.title}</p>
           <p className="hero-summary">{hero.summary}</p>
-        </motion.div>
-
-        {/* ── ask bar ──
-            A real field rather than a button: it reads as something you use,
-            not something you might click. Focusing it hands off to the
-            palette, which owns the one conversation surface. */}
-        <motion.div className="hero-ask" variants={rise}>
-          <span className="hero-ask-dot" aria-hidden="true" />
-          <span className="hero-ask-name">Ask BharathiGPT</span>
-          <input
-            type="text"
-            className="hero-ask-field"
-            placeholder="How does the hybrid retrieval work?"
-            aria-label="Ask BharathiGPT about the work"
-            autoComplete="off"
-            spellCheck="false"
-            onFocus={() => onAskAssistant()}
-            onChange={(event) => onAskAssistant(event.target.value)}
-            value=""
-          />
-          <kbd className="hero-ask-key">/</kbd>
         </motion.div>
 
         {/* ── actions ── */}
@@ -119,6 +108,15 @@ const Hero = ({ onAskAssistant }) => {
           >
             {hero.buttons.resume.label}
             <ArrowUpRight size={16} />
+          </a>
+          <a
+            href={contact.emailComposeUrl}
+            className="btn"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Email me
+            <Mail size={16} />
           </a>
           <span className="hero-actions-sep" aria-hidden="true" />
 
@@ -141,6 +139,42 @@ const Hero = ({ onAskAssistant }) => {
             <FaLinkedin size={17} />
           </a>
         </motion.div>
+
+        {/* ── ask bar ──
+            Sits below the primary actions so "View work" and "Résumé" lead;
+            the assistant is a secondary way in. Focusing it hands off to the
+            palette, which owns the one conversation surface. */}
+        <motion.div className="hero-ask" variants={rise}>
+          <span className="hero-ask-dot" aria-hidden="true" />
+          <span className="hero-ask-name">Ask BharathiGPT</span>
+          <input
+            type="text"
+            className="hero-ask-field"
+            placeholder="How does the hybrid retrieval work?"
+            aria-label="Ask BharathiGPT about the work"
+            autoComplete="off"
+            spellCheck="false"
+            onFocus={() => onAskAssistant()}
+            onChange={(event) => onAskAssistant(event.target.value)}
+            value=""
+          />
+          <kbd className="hero-ask-key">/</kbd>
+        </motion.div>
+        </div>
+
+        {/* The portrait lives here now that the About section is gone. */}
+        <motion.figure className="hero-photo" variants={rise}>
+          <div className="hero-photo-frame">
+            <img
+              src={portrait.src}
+              alt={portrait.alt}
+              width={portrait.width}
+              height={portrait.height}
+              fetchPriority="high"
+            />
+          </div>
+        </motion.figure>
+        </div>
 
         {/* ── measured facts, not adjectives ── */}
         <motion.dl className="hero-stats" variants={rise}>

@@ -2,9 +2,8 @@
 
 .cmd-dock {
   position: fixed;
-  left: 50%;
+  right: calc(1.25rem + env(safe-area-inset-right));
   bottom: calc(1.25rem + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
   z-index: 60;
   transition: opacity var(--dur-mid) var(--ease),
     transform var(--dur-mid) var(--ease);
@@ -13,7 +12,33 @@
 .cmd-dock[data-hidden='true'] {
   opacity: 0;
   pointer-events: none;
-  transform: translateX(-50%) translateY(8px);
+  transform: translateY(8px);
+}
+
+/* Phones: a compact "Ask" button, so it covers as little text as possible. */
+@media (max-width: 640px) {
+  .cmd-dock {
+    right: calc(0.75rem + env(safe-area-inset-right));
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+
+  .cmd-trigger {
+    padding: 0.6rem 0.85rem;
+    gap: var(--space-2);
+  }
+
+  .cmd-trigger .cmd-key {
+    display: none;
+  }
+
+  .cmd-trigger-text {
+    font-size: 0;
+  }
+
+  .cmd-trigger-text::after {
+    content: 'Ask';
+    font-size: var(--step--1);
+  }
 }
 
 .cmd-trigger {

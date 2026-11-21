@@ -1,66 +1,131 @@
 import { motion } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Mail } from 'lucide-react';
+import { FaLinkedin } from 'react-icons/fa';
 import { portfolioData } from '../data/portfolioData';
 import './Contact.css';
 
 const EASE = [0.22, 1, 0.36, 1];
 
-const Contact = () => {
-  const contact = portfolioData.contact;
-  const social = portfolioData.socialLinks;
+/**
+ * The closing call to action. Contact is the main move; BharathiGPT sits
+ * beside it as the second option for anyone with a question first. The
+ * footer carries the links that used to be the Writing section.
+ */
+const Contact = ({ onOpen, onAsk }) => {
+  const { contact, socialLinks: social, hero, ask } = portfolioData;
+  const medium = portfolioData.writing.find((w) => w.title === 'Medium');
 
-  const channels = [
-    { label: 'Email', value: contact.email, href: contact.emailComposeUrl },
-    { label: 'GitHub', value: social.github.handle, href: social.github.href },
-    { label: 'LinkedIn', value: social.linkedin.handle, href: social.linkedin.href },
-  ];
+  const footLinks = [
+    { label: 'GitHub', href: social.github.href },
+    { label: 'LinkedIn', href: social.linkedin.href },
+    medium && { label: 'Medium', href: medium.href },
+  ].filter(Boolean);
 
   return (
     <footer id="contact" className="section contact">
       <div className="shell">
-        <motion.div
-          className="ct-top"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.6, ease: EASE }}
-        >
-          <span className="sec-index">08 / Contact</span>
+        <div className="ct-grid">
+          <motion.div
+            className="ct-main"
+            initial={{ opacity: 0.35, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.6, ease: EASE }}
+          >
+            <span className="sec-index">Contact</span>
 
-          <h2 className="ct-headline">
-            Let’s build
-            <br />
-            something durable.
-          </h2>
+            <h2 className="ct-headline">
+              Hiring for backend
+              <br />
+              or AI roles?
+              <br />
+              <span className="ct-headline-accent">Let’s talk.</span>
+            </h2>
 
-          <p className="ct-intro">{contact.intro}</p>
-        </motion.div>
+            <p className="ct-intro">{contact.intro}</p>
 
-        <motion.ul
-          className="ct-channels"
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.5, delay: 0.12, ease: EASE }}
-        >
-          {channels.map((channel) => (
-            <li key={channel.label}>
-              <a href={channel.href} target="_blank" rel="noopener noreferrer">
-                <span className="ct-ch-label">{channel.label}</span>
-                <span className="ct-ch-value">{channel.value}</span>
+            <div className="ct-actions">
+              <a
+                href={contact.emailComposeUrl}
+                className="btn btn-primary"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Mail size={16} />
+                Email me
+              </a>
+              <a
+                href={hero.buttons.resume.href}
+                className="btn"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Résumé
                 <ArrowUpRight size={16} />
               </a>
-            </li>
-          ))}
-        </motion.ul>
+              <a
+                href={social.linkedin.href}
+                className="btn"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <FaLinkedin size={15} />
+                LinkedIn
+              </a>
+            </div>
+
+            <p className="ct-email">{contact.email}</p>
+          </motion.div>
+
+          {/* ── BharathiGPT, the second option ── */}
+          <motion.div
+            id="ask"
+            className="ct-ask"
+            initial={{ opacity: 0.35, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
+          >
+            <span className="label">Have a question first?</span>
+
+            <button type="button" className="ct-ask-field" onClick={() => onOpen()}>
+              <span className="ct-ask-dot" aria-hidden="true" />
+              <span className="ct-ask-text">Ask BharathiGPT…</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+
+            <ul className="ct-starters">
+              {ask.starters.slice(0, 3).map((question) => (
+                <li key={question}>
+                  {/* Sends the question outright - a suggestion that still
+                      needs a second click is friction. */}
+                  <button type="button" onClick={() => onAsk(question)}>
+                    {question}
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+
+            <p className="ct-ask-hint">
+              Answers come from the projects, résumé and paper. Press <kbd>/</kbd>{' '}
+              anywhere to open it.
+            </p>
+          </motion.div>
+        </div>
 
         <div className="ct-foot">
           <span>
             {contact.footer} · {new Date().getFullYear()}
           </span>
-          <span className="ct-foot-right">
-            {contact.location} · Open to 2027 roles
-          </span>
+          <nav className="ct-foot-links" aria-label="Elsewhere">
+            {footLinks.map((link) => (
+              <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
+                {link.label} ↗
+              </a>
+            ))}
+          </nav>
+          <span>{contact.location}</span>
         </div>
       </div>
     </footer>

@@ -8,13 +8,9 @@ import './CommandBar.css';
 const EASE = [0.22, 1, 0.36, 1];
 
 const SECTIONS = [
-  ['about', 'About'],
-  ['skills', 'Stack'],
   ['projects', 'Work'],
-  ['writing', 'Research'],
   ['experience', 'Experience'],
-  ['credentials', 'Credentials'],
-  ['ask', 'Ask'],
+  ['skills', 'Skills'],
   ['contact', 'Contact'],
 ];
 
@@ -34,7 +30,39 @@ const open = (href) => {
  * highlighted one. Anything the command list does not match falls through
  * to the assistant, so the box is useful before you think of a question.
  */
+// Model replies use **bold** for emphasis; render it as <strong> rather
+// than showing the asterisks. Everything else stays plain text.
+const renderInline = (text) =>
+  String(text)
+    .split(/(\*\*[^*]+\*\*)/g)
+    .map((part, i) =>
+      part.startsWith('**') && part.endsWith('**') && part.length > 4 ? (
+        <strong key={i}>{part.slice(2, -2)}</strong>
+      ) : (
+        part
+      ),
+    );
+
 const CommandBar = ({ open: isOpen, request, onOpen, onClose }) => {
+  // Hidden where another way in is already on screen: the hero's ask bar
+  // at the top, and the Ask card in Contact at the bottom.
+  const [onHero, setOnHero] = useState(true);
+
+  useEffect(() => {
+    const check = () => {
+      const contact = document.getElementById('contact');
+      const contactInView = contact && contact.getBoundingClientRect().top < window.innerHeight * 0.85;
+      setOnHero(window.scrollY < window.innerHeight * 0.6 || Boolean(contactInView));
+    };
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    return () => {
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+    };
+  }, []);
+
   const {
     assistantPromptChips,
     input,
@@ -102,16 +130,12 @@ const CommandBar = ({ open: isOpen, request, onOpen, onClose }) => {
       {
         id: 'resume',
         kind: 'Get',
-        label: 'Download résumé',
-        hint: 'PDF, one page',
+        label: 'Open résumé',
+        hint: 'PDF, opens in a new tab',
         keywords: ['resume', 'cv', 'pdf', 'download'],
         run: () => {
-          const link = document.createElement('a');
-          link.href = portfolioData.hero.buttons.resume.href;
-          link.download = portfolioData.hero.buttons.resume.download;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
+          // Opens the PDF in a new tab, like every other résumé link.
+          window.open(portfolioData.hero.buttons.resume.href, '_blank', 'noopener,noreferrer');
         },
       },
       {
@@ -269,7 +293,9 @@ const CommandBar = ({ open: isOpen, request, onOpen, onClose }) => {
   return (
     <>
       {/* ── collapsed trigger ── */}
-      <div className="cmd-dock" data-hidden={isOpen ? 'true' : 'false'}>
+      {/* Bottom-right corner, clear of the reading column. Hidden on the
+          hero and in Contact, which have their own ask boxes. */}
+      <div className="cmd-dock" data-hidden={isOpen || onHero ? 'true' : 'false'}>
         <button
           type="button"
           className="cmd-trigger"
@@ -387,7 +413,7 @@ const CommandBar = ({ open: isOpen, request, onOpen, onClose }) => {
                         <span className="cmd-msg-role">
                           {message.role === 'user' ? 'You' : 'BGPT'}
                         </span>
-                        <p>{message.content}</p>
+                        <p>{renderInline(message.content)}</p>
                       </div>
                     ))}
                     {isThinking && (
