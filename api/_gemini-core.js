@@ -32,8 +32,10 @@ export async function handleGemini(body, { env, origin }) {
   const key = env.GEMINI_API_KEY || env.VITE_GEMINI_API_KEY;
   if (!key) return fail(503, 'Assistant is not configured');
 
-  // Flash first; if Google reports overload or quota, Flash-Lite answers.
-  const chatModels = [env.GEMINI_MODEL || 'gemini-flash-latest', 'gemini-flash-lite-latest'];
+  // Flash-Lite first: answers are grounded in retrieved context, so speed
+  // matters more than raw capability. Flash is the fallback if Lite is
+  // overloaded, rate-limited or slow.
+  const chatModels = [env.GEMINI_MODEL || 'gemini-flash-lite-latest', 'gemini-flash-latest'];
   const embedModel = env.GEMINI_EMBED_MODEL || 'gemini-embedding-001';
   const headers = { 'Content-Type': 'application/json', 'x-goog-api-key': key };
 
@@ -47,16 +49,22 @@ export async function handleGemini(body, { env, origin }) {
         contents: [{ role: 'user', parts: [{ text: body.userContent }] }],
         generationConfig: { temperature: 0.25, maxOutputTokens: 400 },
       });
-      let res;
+      let res = null;
       for (const model of chatModels) {
-        res = await fetch(`${API}/${model}:generateContent`, {
-          method: 'POST',
-          headers,
-          body: payload,
-          signal: AbortSignal.timeout(20000),
-        });
-        if (res.status !== 429 && res.status !== 503) break;
+        try {
+          res = await fetch(`${API}/${model}:generateContent`, {
+            method: 'POST',
+            headers,
+            body: payload,
+            signal: AbortSignal.timeout(10000),
+          });
+        } catch {
+          res = null; // timeout or network error: try the next model
+          continue;
+        }
+        if (res.ok || (res.status !== 429 && res.status < 500)) break;
       }
+      if (!res) return fail(504, 'Model timed out');
       if (!res.ok) return fail(502, `Upstream error ${res.status}`);
       const data = await res.json();
       const parts = data?.candidates?.[0]?.content?.parts || [];
@@ -73,6 +81,7 @@ export async function handleGemini(body, { env, origin }) {
       const res = await fetch(`${API}/${embedModel}:batchEmbedContents`, {
         method: 'POST',
         headers,
+        signal: AbortSignal.timeout(10000),
         body: JSON.stringify({
           requests: texts.map((text) => ({
             model: `models/${embedModel}`,

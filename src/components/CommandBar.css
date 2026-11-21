@@ -31,11 +31,11 @@
     display: none;
   }
 
-  .cmd-trigger-text {
+  .cmd-dock .cmd-trigger-text {
     font-size: 0;
   }
 
-  .cmd-trigger-text::after {
+  .cmd-dock .cmd-trigger-text::after {
     content: 'Ask';
     font-size: var(--step--1);
   }
