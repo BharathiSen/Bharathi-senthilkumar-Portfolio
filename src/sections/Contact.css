@@ -198,3 +198,37 @@
     align-items: flex-start;
   }
 }
+
+/* Recent posts (src/data/featuredPosts.js); hidden while the list is empty */
+.ct-posts {
+  margin-top: var(--space-8);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line-soft);
+}
+.ct-posts ul {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.ct-posts a {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  color: var(--text-mid);
+  text-decoration: none;
+}
+.ct-posts a:hover,
+.ct-posts a:focus-visible {
+  color: var(--text-hi);
+}
+.ct-post-meta {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--text-low);
+}
+.ct-post-title {
+  flex: 1;
+}

@@ -56,7 +56,7 @@ const Projects = () => {
                 Showing {focusTag} · clear
               </button>
             ) : (
-              `${projects.length} projects · all live`
+              `${projects.length} projects · ${projects.filter((p) => p.demo).length} live`
             )
           }
         />
@@ -74,7 +74,7 @@ const Projects = () => {
                 viewport={{ once: true, margin: '-60px' }}
                 transition={{ duration: 0.5, delay: i * 0.06, ease: EASE }}
               >
-                {project.shot && (
+                {project.shot && project.demo && (
                   <a
                     className="pj-shot"
                     href={project.demo}
@@ -111,14 +111,16 @@ const Projects = () => {
                 </div>
 
                 <div className="pj-actions">
-                  <a
-                    href={project.demo}
-                    className="pj-btn pj-btn--live"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Live demo <ArrowUpRight size={14} />
-                  </a>
+                  {project.demo && (
+                    <a
+                      href={project.demo}
+                      className="pj-btn pj-btn--live"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Live demo <ArrowUpRight size={14} />
+                    </a>
+                  )}
                   <a
                     href={project.github}
                     className="pj-btn"

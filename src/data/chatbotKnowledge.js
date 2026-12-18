@@ -15,7 +15,7 @@ const backendExpertise = [
 ];
 
 const cloudExperience = [
-  'GCP (Cloud Run, Firestore), Cloudflare Workers, Vercel',
+  'Google Cloud Platform, Cloudflare Workers, Vercel, Render',
   'Docker, GitHub Actions CI/CD',
 ];
 
@@ -256,7 +256,7 @@ const semanticChunks = [
     graphId: 'skill-retrieval',
     source: 'Skills',
     title: 'Retrieval and RAG',
-    text: `${aiExpertise[1]}. Applied in CodeAtlas (whole-function chunking across 15 languages, cited file/line answers) and Orchestra (upload to chunk to embed to pgvector with a sources UI).`,
+    text: `${aiExpertise[1]}. Applied in CodeAtlas (whole-function chunking across 12 languages, cited file/line answers, recall@5 raised from 67.3% to 98.1%) and Orchestra (document Q&A on pgvector with source citations for every answer).`,
     tags: ['rag', 'retrieval', 'vector search', 'embeddings', 'rrf', 'qdrant', 'hybrid retrieval'],
   }),
   buildDocument({
@@ -355,7 +355,7 @@ const detailDocuments = [
       ...(project.highlights || []),
       `Measured: ${(project.metrics || []).map((m) => `${m.value} ${m.label}`).join(', ')}.`,
       `Tech: ${(project.tech || []).join(', ')}.`,
-      `Live: ${project.demo}. Source: ${project.github}.`,
+      project.demo ? `Live: ${project.demo}. Source: ${project.github}.` : `Source: ${project.github}.`,
     ].join(' '),
     tags: [project.title, ...(project.tags || []), ...(project.tech || []), 'project'],
     url: project.github,
@@ -390,9 +390,7 @@ const detailDocuments = [
     id: `experience-${exp.year}`,
     graphId: exp.org.includes('ERNET')
       ? 'experience-ernet'
-      : exp.org.includes('Meteorological')
-        ? 'experience-imd'
-        : 'experience-cognifyz',
+      : 'experience-imd',
     source: 'Experience',
     title: exp.title,
     text: `${exp.year}. ${exp.description}`,
@@ -612,7 +610,7 @@ export const composeGroundedFallback = (query, ragContext) => {
     if (nq.includes('which project best demonstrates backend skill') || nq.includes('best demonstrates backend')) {
       return [
         `${backendProject.title} is the clearest backend signal: FastAPI with JWT auth, three-axis rate limiting, SSE streaming, two-tier Redis + PostgreSQL memory, and durable replayable run records at 0.4-0.9s direct-chat latency.`,
-        `${saasProject.title} is the production-delivery companion: SSRF-safe validation, SHA-256-hashed API keys, tiered rate limiting, and 22 Vitest plus 5 Playwright tests in CI.`,
+        `${saasProject.title} is the production-delivery companion: SSRF-safe validation, SHA-256-hashed API keys, tiered rate limiting, and 43 Vitest plus 7 Playwright tests in CI.`,
       ].join(' ');
     }
 
@@ -633,12 +631,12 @@ export const composeGroundedFallback = (query, ragContext) => {
     if (nq.includes('different from a generic student profile')) {
       return [
         'Bharathi is not just listing coursework or toy demos.',
-        `Her profile combines ${strongestProject.title}, ${backendProject.title} and ${saasProject.title} with an IEEE ICSSS 2025 publication, a current AI/ML internship at ERNET India (Aug 2026 - present), earlier internships at India Meteorological Department and Cognifyz Technologies, and 1,600+ DSA problems solved.`,
+        `Her profile combines ${strongestProject.title}, ${backendProject.title} and ${saasProject.title} with an IEEE ICSSS 2025 publication, a current AI/ML internship at ERNET India (Aug 2026 - present), an earlier internship at India Meteorological Department, and 1,600+ DSA problems solved.`,
       ].join(' ');
     }
 
     if (nq.includes('learning trajectory')) {
-      return 'Bharathi’s trajectory moves from ML internship work (Cognifyz, Aug - Oct 2024) to geospatial radar engineering (India Meteorological Department, Nov - Dec 2024), then into published research (IEEE ICSSS 2025), shipped AI systems - API Reliability Lab, then Orchestra and CodeAtlas - and now an AI/ML internship at ERNET India, Chennai (Aug 2026 - present). Each step adds backend depth and stronger system-design judgment.';
+      return 'Bharathi’s trajectory moves from geospatial radar engineering (India Meteorological Department, Nov - Dec 2024) then into published research (IEEE ICSSS 2025), shipped AI systems - API Reliability Lab, then Orchestra and CodeAtlas - and now an AI/ML internship at ERNET India, Chennai (Aug 2026 - present), building VeriFix, a verification-gated LLM agent. Each step adds backend depth and stronger system-design judgment.';
     }
 
     return '';
@@ -698,7 +696,7 @@ export const chatbotKnowledge = {
   profileHighlights,
   backendExpertise,
   cloudExperience,
-  aiSkills: ['scikit-learn', 'LLM integration', 'applied intelligent systems'],
+  aiSkills: ['RAG', 'AI agents', 'LLM evaluation', 'prompt & context engineering', 'MCP'],
   internships: portfolioData.experience.map((item) => ({ role: item.title, period: item.year, summary: item.description })),
   projectSummaries: portfolioData.projects.map((p) => ({ name: p.title, summary: p.description, stack: p.tech, link: p.github })),
   certifications: portfolioData.certifications,

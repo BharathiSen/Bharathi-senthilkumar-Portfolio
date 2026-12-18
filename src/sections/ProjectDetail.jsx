@@ -109,14 +109,16 @@ const ProjectDetail = () => {
         </div>
 
         <div className="pd-links">
-          <a
-            href={project.demo}
-            className="btn btn-primary"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Live <ArrowUpRight size={15} />
-          </a>
+          {project.demo && (
+            <a
+              href={project.demo}
+              className="btn btn-primary"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Live <ArrowUpRight size={15} />
+            </a>
+          )}
           <a
             href={project.github}
             className="btn"

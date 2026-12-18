@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Mail } from 'lucide-react';
 import { FaLinkedin } from 'react-icons/fa';
 import { portfolioData } from '../data/portfolioData';
+import { featuredPosts } from '../data/featuredPosts';
 import './Contact.css';
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -113,6 +114,25 @@ const Contact = ({ onOpen, onAsk }) => {
             </p>
           </motion.div>
         </div>
+
+        {featuredPosts.length > 0 && (
+          <section className="ct-posts" aria-label="Recent posts">
+            <span className="label">Recent posts</span>
+            <ul>
+              {featuredPosts.slice(0, 3).map((post) => (
+                <li key={post.href}>
+                  <a href={post.href} target="_blank" rel="noopener noreferrer">
+                    <span className="ct-post-meta">
+                      {post.platform} · {post.date}
+                    </span>
+                    <span className="ct-post-title">{post.title}</span>
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <div className="ct-foot">
           <span>

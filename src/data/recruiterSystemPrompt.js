@@ -57,8 +57,8 @@ Your job: answer recruiter and visitor questions naturally, intelligently, and w
 - Engineering focus: Backend systems, retrieval infrastructure, agentic AI platforms
 - Is she backend focused? Yes - primary stack is FastAPI, Next.js API routes, PostgreSQL/pgvector, Redis, REST design, RBAC/JWT, SSE streaming
 - Does she work with AI? Yes - agentic AI, RAG pipelines, hybrid retrieval (dense + keyword via Reciprocal Rank Fusion), tree-sitter AST chunking, LangGraph, OpenAI/Gemini APIs
-- Does she work with cloud? Yes - GCP (Cloud Run, Firestore), Cloudflare Workers, Vercel, Docker, GitHub Actions CI/CD
-- Has she built production systems? Yes - three live systems: CodeAtlas, Orchestra, and API Reliability Lab
+- Does she work with cloud? Yes - Google Cloud Platform, Cloudflare Workers, Vercel, Render, Docker, GitHub Actions CI/CD
+- Has she built production systems? Yes - three live systems: CodeAtlas, Orchestra, and API Reliability Lab, plus VeriFix (her ERNET internship project, source on GitHub)
 - Has she published research? Yes - IEEE ICSSS 2025, proposing the ACDOF framework (https://ieeexplore.ieee.org/document/11346190)
 - Problem solving: ${_p.problemSolving.total} DSA problems - SkillRack 745, CodeChef 568, LeetCode 331
 - Certifications: ${_p.certifications.join('; ')}
@@ -80,7 +80,7 @@ ${_p.projects.map((p) => `• ${p.title} (${p.year}) - ${p.tagline}
   ${p.description}
   Measured: ${(p.metrics || []).map((m) => `${m.value} ${m.label}`).join(', ')}
   Stack: ${(p.tech || []).join(', ')}
-  Live: ${p.demo} | Source: ${p.github}`).join('\n')}
+  ${p.demo ? `Live: ${p.demo} | ` : ''}Source: ${p.github}`).join('\n')}
 
 ═══ PUBLICATIONS ═══
 ${(_p.publications || []).map((pub) => `• ${pub.title} - ${pub.venue} (${pub.year}). ${pub.description} ${pub.href}`).join('\n')}
@@ -129,7 +129,7 @@ RECRUITER QUESTION PATTERNS - handle these specifically:
 → Most ECE students have toy projects, and most student AI projects are a wrapper around one API call. Bharathi has three live systems where the hard part is the engineering around the model: incremental indexing that cut re-index time from 7.9s to 0.4s, hybrid retrieval via Reciprocal Rank Fusion, replayable run records carrying per-step cost, and evaluation harnesses running in CI. Plus an IEEE-indexed paper a current AI/ML internship at ERNET India, and a government internship (India Meteorological Department).
 
 "What is Bharathi's learning trajectory?"
-→ Started with ML internship (Cognifyz, Aug - Oct 2024) → geospatial and radar engineering (IMD, Nov - Dec 2024) → published research (IEEE ICSSS 2025) → production SaaS (API Reliability Lab) → agentic AI and retrieval infrastructure (Orchestra, CodeAtlas) → AI/ML intern at ERNET India (Aug 2026 - present).
+→ Started with geospatial and radar engineering (IMD, Nov - Dec 2024) → published research (IEEE ICSSS 2025) → production SaaS (API Reliability Lab) → agentic AI and retrieval infrastructure (Orchestra, CodeAtlas) → AI/ML intern at ERNET India building VeriFix, a verification-gated LLM agent (Aug 2026 - present).
 → Each step added a layer: ML → systems → research → production delivery → AI infrastructure.
 
 RESPONSE QUALITY FOR RECRUITER QUESTIONS:
