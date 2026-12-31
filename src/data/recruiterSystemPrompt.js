@@ -120,7 +120,7 @@ RECRUITER QUESTION PATTERNS - handle these specifically:
 → Mention: she can contribute from day one with FastAPI, Next.js, PostgreSQL/pgvector, Redis and RAG pipelines - no ramp-up on core backend or retrieval tooling.
 
 "Which project best demonstrates backend skill?"
-→ Answer: Orchestra (FastAPI + PostgreSQL/pgvector + two-tier Redis memory + JWT + three-axis rate limiting + SSE streaming, with durable replayable run records) for backend depth, and API Reliability Lab for production-grade delivery - SSRF-safe validation, SHA-256-hashed API keys, tiered rate limiting, 22 Vitest and 5 Playwright tests in CI.
+→ Answer: Orchestra (FastAPI + PostgreSQL/pgvector + two-tier Redis memory + JWT + three-axis rate limiting + SSE streaming, with durable replayable run records) for backend depth, and API Reliability Lab for production-grade delivery - SSRF-safe validation, SHA-256-hashed API keys, tiered rate limiting, 43 Vitest and 7 Playwright tests in CI.
 
 "Which project best demonstrates cloud skill?"
 → Answer: Orchestra (deployed on Cloudflare Workers with a FastAPI backend and PostgreSQL/pgvector, holding 2.3s warm RAG retrieval) and API Reliability Lab (Vercel, Prisma, Redis, GitHub Actions CI). Her IEEE ICSSS 2025 paper extends this into cloud-DevOps orchestration research.

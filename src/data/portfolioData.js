@@ -153,7 +153,7 @@ export const portfolioData = {
         'Two LangGraph workflows (a tool-calling agent and a planner-researcher-writer-reviewer multi-agent team); every run is a replayable trace with per-step latency, tokens and cost.',
         'Routing skips two LLM calls on simple questions.',
         'Document Q&A (RAG) on pgvector with source citations for every answer, short- and long-term memory (Redis + PostgreSQL), and live token streaming.',
-        'LLM-as-judge evaluation pipeline (20-question golden set, version-tracked prompts) that showed a prompt change gave no real quality gain.',
+        'LLM-as-judge evaluation pipeline (12-question golden set, version-tracked prompts) that showed a prompt change gave no real quality gain.',
         '162 backend tests on real PostgreSQL and Redis in CI; JWT auth and three-axis rate limiting.',
       ],
       metrics: [
